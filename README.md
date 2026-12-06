@@ -4,11 +4,9 @@
 
 [![Release](https://img.shields.io/github/v/release/aileron-projects/go-sockopts?sort=semver)](https://github.com/aileron-projects/go-sockopts/releases)
 [![Reference](https://pkg.go.dev/badge/github.com/aileron-projects/go-sockopts.svg)](https://pkg.go.dev/github.com/aileron-projects/go-sockopts)
-[![DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/aileron-projects/go-sockopts)
 [![Test](https://github.com/aileron-projects/go-sockopts/actions/workflows/test.yaml/badge.svg)](https://github.com/aileron-projects/go-sockopts/actions/workflows/test.yaml)
-
-[![Insights](https://badgen.net/badge/Insights/open%2Fsource%2Finsights/cyan)](https://deps.dev/go/github.com%2Faileron-projects%2Fgo-sockopts)
-[![Insights](https://badgen.net/badge/Insights/OSS%2FInsight/orange)](https://ossinsight.io/analyze/aileron-projects/go-sockopts)
+[![Wiki](https://img.shields.io/badge/-DeepWiki-grey?logo=github)](https://deepwiki.com/aileron-projects/go-sockopts)
+[![Insights](https://img.shields.io/badge/-OSS%20Insights-grey?logo=github)](https://deps.dev/go/github.com%2Faileron-projects%2Fgo-sockopts)
 
 </div>
 
@@ -18,33 +16,36 @@
 
 ## Features
 
-- Simple
-- Easy to use
-- Apply multiple socket options
-- Control function for net.Listener
-- Custom option
-- Multi platform support
+- Set socket options in one line via [net.ListenConfig](https://pkg.go.dev/net#ListenConfig) / [net.Dialer](https://pkg.go.dev/net#Dialer) `Control`
+- Combine multiple options with fail-fast error handling
+- Predefined options for Linux, macOS, and Windows (no platform-specific `syscall` code needed)
+- Define custom options with typed values
+- Descriptive errors (`*sockopts.Error`) including the level and option name
 
-## Usages
+## Installation
 
-### Basic usage of single option
+```sh
+go get github.com/aileron-projects/go-sockopts
+```
 
-With this library, socket options can be easily set.
+Requires Go 1.26 or later (see [go.mod](./go.mod)).
 
-**With the library:**
+## Quick start
+
+### Single option
 
 ```go
-// Single socket option with this library.
 lc := &net.ListenConfig{
     Control: sockopts.SO_REUSEPORT.SetFunc(true).Control,
 }
+ln, err := lc.Listen(context.Background(), "tcp", ":8080")
 ```
 
-**Without library:**
+<details>
+<summary>Equivalent code without this library</summary>
 
 ```go
-// Single socket option without this library.
-// Codes depends on platforms because the example uses `unix` package.
+// Platform dependent because it uses the golang.org/x/sys/unix package.
 lc := &net.ListenConfig{
     Control: func(network, address string, c syscall.RawConn) error {
         var inner, outer error
@@ -56,12 +57,13 @@ lc := &net.ListenConfig{
 }
 ```
 
-### Basic usage of multiple options
+</details>
 
-**With the library:**
+### Multiple options
+
+`sockopts.Control` applies options in order and stops at the first error.
 
 ```go
-// Multiple socket options with this library.
 lc := &net.ListenConfig{
     Control: sockopts.Control(
         sockopts.SO_REUSEADDR.SetFunc(true),
@@ -70,54 +72,12 @@ lc := &net.ListenConfig{
 }
 ```
 
-**Without library:**
-
-```go
-// Multiple socket options without this library.
-// Codes depends on platforms because the example uses `unix` package.
-lc := &net.ListenConfig{
-    Control: func(network, address string, c syscall.RawConn) error {
-        var inner1, inner2, outer error
-        outer = c.Control(func(fd uintptr) {
-            inner1 = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_REUSEADDR, 1)
-            inner2 = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_REUSEPORT, 1)
-        })
-        return cmp.Or(inner1, inner2, outer)
-    },
-}
-```
-
-### Run a server with SO_REUSEPORT
-
-`SO_REUSEPORT` is one of the popular socket option to sahre the same port from multiple applications.
-
-```go
-lc := &net.ListenConfig{
-    Control: sockopts.SO_REUSEPORT.SetFunc(true).Control,
-}
-
-ln, err := lc.Listen(context.Background(), "tcp", ":8080")
-if err != nil {
-    panic(err)
-}
-
-svr := &http.Server{
-    Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        w.Write([]byte("Hello Gopher !!"))
-    }),
-}
-
-if err := svr.Serve(ln); err != nil && err != http.ErrServerClosed {
-    panic(err)
-}
-```
+The same `Control` works for clients via `net.Dialer{Control: ...}`.
 
 ### Custom option
 
-Custom options can be easily defined.
-Choose appropriate data type and level/opt.
-
-The Name field is used in error messages.
+Pick the type matching the option value and set `Level` and `Opt`.
+`Name` is used in error messages.
 
 ```go
 var SO_KEEPALIVE = sockopts.Bool{
@@ -125,16 +85,45 @@ var SO_KEEPALIVE = sockopts.Bool{
     Opt:   unix.SO_KEEPALIVE,
     Name:  "SO_KEEPALIVE",
 }
+
+lc := &net.ListenConfig{
+    Control: SO_KEEPALIVE.SetFunc(true).Control,
+}
 ```
+
+## Option types
+
+| Type     | `SetFunc` argument                            | Platforms               |
+| :------- | :-------------------------------------------- | :---------------------- |
+| `Bool`   | `bool`                                        | Linux, macOS, Windows   |
+| `Int`    | `int`                                         | Linux, macOS, Windows   |
+| `Linger` | `int32` seconds (negative disables linger)    | Linux, macOS, Windows   |
+| `Byte`   | `byte`                                        | Linux, macOS            |
+| `String` | `string`                                      | Linux, macOS            |
+
+## Platform support
+
+Predefined options are declared per platform, so only the options available on the build target exist.
+See [GoDoc](https://pkg.go.dev/github.com/aileron-projects/go-sockopts) (switch GOOS to view other platforms)
+or the generated files [options_linux.go](./options_linux.go), [options_darwin.go](./options_darwin.go),
+and [options_windows.go](./options_windows.go).
+
+> [!NOTE]
+> On Windows, `SO_REUSEPORT` is provided as an alias of `SO_REUSEADDR` for portability.
+
+Options are generated by [cmd/generator](./cmd/generator/). To add one, edit `list.go` there and regenerate.
 
 ## Docs & Examples
 
-- GoDoc: <https://pkg.go.dev/github.com/aileron-projects/go-sockopts>
-- Examples:
-  - Use single option: [examples/single_opt/](./examples/single_opt/)
-  - Use multiple options: [examples/multiple_opts/](./examples/multiple_opts/)
-  - Custom option: [examples/custom/](./examples/custom/)
-  - SO_REUSEADDR: [examples/reuseaddr/](./examples/reuseaddr/)
-  - SO_REUSEPORT: [examples/reuseport/](./examples/reuseport/)
+- [GoDoc](https://pkg.go.dev/github.com/aileron-projects/go-sockopts)
+- [examples/single_opt/](./examples/single_opt/): single option
+- [examples/multiple_opts/](./examples/multiple_opts/): multiple options
+- [examples/custom/](./examples/custom/): custom option (Linux, macOS)
+- [examples/reuseaddr/](./examples/reuseaddr/): two servers on the same port with `SO_REUSEADDR`
+- [examples/reuseport/](./examples/reuseport/): two servers on the same port with `SO_REUSEPORT`
 
-## References
+On Linux, applied options can be checked with `strace -f -e trace=setsockopt go run ./examples/single_opt`.
+
+## License
+
+[Apache License 2.0](./LICENSE)
