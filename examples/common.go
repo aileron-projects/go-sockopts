@@ -15,7 +15,7 @@ import (
 // NewMsgHandler returns a handler that responds with msg.
 func NewMsgHandler(msg string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintln(w, msg)
+		_, _ = fmt.Fprintln(w, msg)
 	})
 }
 

@@ -16,6 +16,10 @@ const (
 )
 
 // SO_REUSEPORT is an alias of SO_REUSEADDR, provided for portability.
+//
+// Note that the semantics are different from SO_REUSEPORT on Unix.
+// SO_REUSEADDR on Windows allows other sockets to take over a port in use,
+// and does not distribute incoming connections among the sockets.
 var (
 	SO_REUSEPORT = Bool{Level: windows.SOL_SOCKET, Opt: windows.SO_REUSEADDR, Name: "SO_REUSEPORT"}
 )
@@ -47,7 +51,8 @@ func (opt Int) SetFunc(value int) SetFunc {
 }
 
 // SetFunc returns a [SetFunc] that sets the linger option.
-// A negative value disables linger. Otherwise, linger is enabled with value as the timeout.
+// A negative value disables linger. Otherwise, linger is enabled with value as the timeout in seconds.
+// The value is truncated to 16 bits because the Windows linger structure uses u_short.
 func (opt Linger) SetFunc(value int32) SetFunc {
 	onoff := int32(1)
 	if value < 0 {
