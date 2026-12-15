@@ -48,7 +48,7 @@ var listLinux = []*Value{
 	{levelTCP, "TCP_KEEPCNT", typeInt},
 	{levelTCP, "TCP_KEEPIDLE", typeInt},
 	{levelTCP, "TCP_KEEPINTVL", typeInt},
-	{levelTCP, "TCP_LINGER2", typeLinger},
+	{levelTCP, "TCP_LINGER2", typeInt},
 	{levelTCP, "TCP_MAXSEG", typeInt},
 	{levelTCP, "TCP_NODELAY", typeBool},
 	{levelTCP, "TCP_QUICKACK", typeBool},
