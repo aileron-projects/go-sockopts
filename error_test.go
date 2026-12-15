@@ -66,7 +66,7 @@ func TestError(t *testing.T) {
 		err := fmt.Errorf("outer error [%w] [%w]", io.EOF, inner)
 		tester.AssertEqual(t, true, errors.Is(err, target))
 	})
-	t.Run("wrapped error not equal", func(t *testing.T) {
+	t.Run("wrapped errors not equal", func(t *testing.T) {
 		target := &Error{Level: "level", Opt: "opt"}
 		err := fmt.Errorf("outer error [%w] [%w]", io.EOF, io.ErrUnexpectedEOF)
 		tester.AssertEqual(t, false, errors.Is(err, target))

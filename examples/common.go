@@ -12,12 +12,14 @@ import (
 	"github.com/aileron-projects/go-sockopts"
 )
 
+// NewMsgHandler returns a handler that responds with msg.
 func NewMsgHandler(msg string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, msg)
 	})
 }
 
+// RunServer listens on addr with control applied and serves h until the server stops.
 func RunServer(addr string, h http.Handler, control sockopts.ControlFunc) {
 	lc := &net.ListenConfig{
 		Control: func(network, address string, c syscall.RawConn) error {
@@ -37,5 +39,5 @@ func RunServer(addr string, h http.Handler, control sockopts.ControlFunc) {
 
 	log.Println("starting server:", addr)
 	err = svr.Serve(ln)
-	log.Println("server closed: ", addr, ": ", err)
+	log.Println("server closed:", addr, err)
 }

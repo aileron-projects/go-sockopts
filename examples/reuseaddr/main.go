@@ -9,14 +9,14 @@ import (
 	"github.com/aileron-projects/go-sockopts/examples"
 )
 
-// On linux, socket options can be checked with the command:
+// On Linux, socket options can be checked with the command:
 // 	strace -C -f -e trace=setsockopt go run ./
 
 func main() {
 	addr := ":8080"
 	control := sockopts.SO_REUSEADDR.SetFunc(true).Control
-	handler1 := examples.NewMsgHandler("Hello, from alice !!")
-	handler2 := examples.NewMsgHandler("Hello, from bob !!")
+	handler1 := examples.NewMsgHandler("Hello from Alice!")
+	handler2 := examples.NewMsgHandler("Hello from Bob!")
 
 	closed := make(chan struct{}, 1)
 	go func() {

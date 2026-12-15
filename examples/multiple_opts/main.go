@@ -11,7 +11,7 @@ import (
 	"github.com/aileron-projects/go-sockopts"
 )
 
-// On linux, socket options can be checked with the command:
+// On Linux, socket options can be checked with the command:
 // 	strace -C -f -e trace=setsockopt go run ./
 
 func main() {
@@ -37,7 +37,7 @@ func main() {
 
 	svr := &http.Server{
 		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Write([]byte("Hello Gopher !!"))
+			w.Write([]byte("Hello, Gopher!"))
 		}),
 	}
 

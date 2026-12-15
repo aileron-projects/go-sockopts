@@ -12,10 +12,10 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-// On linux, socket options can be checked with the command:
+// On Linux, socket options can be checked with the command:
 // 	strace -C -f -e trace=setsockopt go run ./
 
-// Define custom options with appropriate type and values.
+// A custom option is defined with the type that matches its value.
 var SO_KEEPALIVE = sockopts.Bool{Level: unix.SOL_SOCKET, Opt: unix.SO_KEEPALIVE, Name: "SO_KEEPALIVE"}
 
 func main() {
@@ -30,7 +30,7 @@ func main() {
 
 	svr := &http.Server{
 		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Write([]byte("Hello Gopher !!"))
+			w.Write([]byte("Hello, Gopher!"))
 		}),
 	}
 

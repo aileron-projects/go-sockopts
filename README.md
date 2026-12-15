@@ -12,7 +12,7 @@
 
 # go-sockopts
 
-**Use network socket options easily on Go.**
+**Use network socket options easily in Go.**
 
 ## Features
 

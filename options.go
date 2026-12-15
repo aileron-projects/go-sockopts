@@ -4,20 +4,21 @@ import (
 	"strconv"
 )
 
-// Option is the socket option.
+// Option describes a socket option.
 type Option struct {
-	Level int    // Level is the protocol level.
-	Opt   int    // Opt is the option.
-	Name  string // Name is the option name. Used for logging.
+	Level int    // Level is the protocol level. e.g. SOL_SOCKET
+	Opt   int    // Opt is the option number. e.g. unix.SO_REUSEADDR
+	Name  string // Name is the option name. It is used in error messages.
 }
 
+// Option types. Each type has a SetFunc method whose argument type matches the option value.
 type (
-	Bool    Option
-	Int     Option
-	Byte    Option
-	String  Option
-	Linger  Option
-	Timeval Option
+	Bool    Option // Bool is an option that takes a boolean value.
+	Int     Option // Int is an option that takes an int value.
+	Byte    Option // Byte is an option that takes a byte value.
+	String  Option // String is an option that takes a string value.
+	Linger  Option // Linger is an option that takes a linger structure.
+	Timeval Option // Timeval is an option that takes a timeval structure.
 )
 
 func levelString(level int) string {

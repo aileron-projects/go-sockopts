@@ -5,15 +5,15 @@ import (
 	"syscall"
 )
 
-// SetFunc is the function that set socket option to fd.
-// SetFuncs provides Control method that can be used for [net.ListenConfig.Control].
+// SetFunc sets a socket option on the socket fd.
+// Its Control method can be used as [net.ListenConfig.Control] or [net.Dialer.Control].
 type SetFunc func(fd uintptr) error
 
-// ControlFunc controls connections.
-// Socket options are configures through conn.
+// ControlFunc has the signature of [net.ListenConfig.Control] and [net.Dialer.Control].
+// It is called with the raw connection before the socket is bound or connected.
 type ControlFunc func(network, address string, conn syscall.RawConn) error
 
-// Control sets socket option to conn.
+// Control applies f to the socket of conn.
 func (f SetFunc) Control(network, address string, conn syscall.RawConn) (err error) {
 	conErr := conn.Control(func(fd uintptr) {
 		if err = f(fd); err != nil {
@@ -23,11 +23,12 @@ func (f SetFunc) Control(network, address string, conn syscall.RawConn) (err err
 	return cmp.Or(err, conErr)
 }
 
-// SetFuncs is the collection of [SetFunc].
-// SetFuncs provides Control method that can be used for [net.ListenConfig.Control].
+// SetFuncs is a list of [SetFunc]s.
+// Its Control method can be used as [net.ListenConfig.Control] or [net.Dialer.Control].
 type SetFuncs []SetFunc
 
-// Control sets socket options to conn.
+// Control applies the functions in fs to the socket of conn in order.
+// It stops at the first error.
 func (fs SetFuncs) Control(network, address string, conn syscall.RawConn) (err error) {
 	conErr := conn.Control(func(fd uintptr) {
 		for _, f := range fs {
@@ -39,8 +40,8 @@ func (fs SetFuncs) Control(network, address string, conn syscall.RawConn) (err e
 	return cmp.Or(err, conErr)
 }
 
-// Control returns a ControlFunc from given functions.
-// Control is the alias for SetFuncs(fs).Control.
+// Control returns a [ControlFunc] that applies fs in order and stops at the first error.
+// It is shorthand for SetFuncs(fs).Control.
 func Control(fs ...SetFunc) ControlFunc {
 	return SetFuncs(fs).Control
 }

@@ -6,6 +6,7 @@ import (
 	"golang.org/x/sys/unix"
 )
 
+// Protocol levels.
 const (
 	SOL_SOCKET   = unix.SOL_SOCKET
 	IPPROTO_IP   = unix.IPPROTO_IP
@@ -14,6 +15,7 @@ const (
 	IPPROTO_UDP  = unix.IPPROTO_UDP
 )
 
+// SetFunc returns a [SetFunc] that sets the option to value.
 func (opt Bool) SetFunc(value bool) SetFunc {
 	v := 1
 	if !value {
@@ -28,6 +30,7 @@ func (opt Bool) SetFunc(value bool) SetFunc {
 	}
 }
 
+// SetFunc returns a [SetFunc] that sets the option to value.
 func (opt Int) SetFunc(value int) SetFunc {
 	return func(fd uintptr) error {
 		err := unix.SetsockoptInt(int(fd), opt.Level, opt.Opt, value)
@@ -38,6 +41,7 @@ func (opt Int) SetFunc(value int) SetFunc {
 	}
 }
 
+// SetFunc returns a [SetFunc] that sets the option to value.
 func (opt Byte) SetFunc(value byte) SetFunc {
 	return func(fd uintptr) error {
 		err := unix.SetsockoptByte(int(fd), opt.Level, opt.Opt, value)
@@ -48,6 +52,7 @@ func (opt Byte) SetFunc(value byte) SetFunc {
 	}
 }
 
+// SetFunc returns a [SetFunc] that sets the option to value.
 func (opt String) SetFunc(value string) SetFunc {
 	return func(fd uintptr) error {
 		err := unix.SetsockoptString(int(fd), opt.Level, opt.Opt, value)
@@ -58,6 +63,8 @@ func (opt String) SetFunc(value string) SetFunc {
 	}
 }
 
+// SetFunc returns a [SetFunc] that sets the linger option.
+// A negative value disables linger. Otherwise, linger is enabled with value as the timeout.
 func (opt Linger) SetFunc(value int32) SetFunc {
 	onoff := int32(1)
 	if value < 0 {
