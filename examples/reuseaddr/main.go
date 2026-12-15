@@ -28,7 +28,7 @@ func main() {
 		closed <- struct{}{}
 	}()
 
-	log.Panicln(<-closed)
-	log.Panicln(<-closed)
+	<-closed
+	<-closed
 	log.Println("example exit")
 }
