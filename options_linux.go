@@ -33,7 +33,7 @@ var (
 	TCP_KEEPCNT             = Int{Level: unix.IPPROTO_TCP, Opt: unix.TCP_KEEPCNT, Name: "TCP_KEEPCNT"}
 	TCP_KEEPIDLE            = Int{Level: unix.IPPROTO_TCP, Opt: unix.TCP_KEEPIDLE, Name: "TCP_KEEPIDLE"}
 	TCP_KEEPINTVL           = Int{Level: unix.IPPROTO_TCP, Opt: unix.TCP_KEEPINTVL, Name: "TCP_KEEPINTVL"}
-	TCP_LINGER2             = Linger{Level: unix.IPPROTO_TCP, Opt: unix.TCP_LINGER2, Name: "TCP_LINGER2"}
+	TCP_LINGER2             = Int{Level: unix.IPPROTO_TCP, Opt: unix.TCP_LINGER2, Name: "TCP_LINGER2"}
 	TCP_MAXSEG              = Int{Level: unix.IPPROTO_TCP, Opt: unix.TCP_MAXSEG, Name: "TCP_MAXSEG"}
 	TCP_NODELAY             = Bool{Level: unix.IPPROTO_TCP, Opt: unix.TCP_NODELAY, Name: "TCP_NODELAY"}
 	TCP_QUICKACK            = Bool{Level: unix.IPPROTO_TCP, Opt: unix.TCP_QUICKACK, Name: "TCP_QUICKACK"}
